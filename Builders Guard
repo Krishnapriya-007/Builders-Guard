@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Sign-Up</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #2980b9, #6dd5fa);
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+            width: 350px;
+            text-align: center;
+        }
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .btn {
+            width: 100%;
+            padding: 10px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn:hover {
+            background: #217dbb;
+        }
+        .toggle-link {
+            display: block;
+            margin-top: 10px;
+            color: #007bff;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .toggle-link:hover {
+            text-decoration: underline;
+        }
+        .role-selection, .language-selection {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .role-btn, .lang-btn {
+            flex: 1;
+            margin: 5px;
+            padding: 10px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .role-btn:hover, .lang-btn:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="auth-container">
+        <!-- Login Form -->
+        <div id="login-form">
+            <h2>Login</h2>
+            <form onsubmit="return handleLogin(event)">
+                <div class="input-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" placeholder="Enter your username" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-phone">Phone Number</label>
+                    <input type="tel" id="login-phone" placeholder="Enter your phone number" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+            <a class="toggle-link" onclick="showSignUp()">Not registered? Sign Up</a>
+        </div>
+
+        <!-- Sign-Up Form (Initially Hidden) -->
+        <div id="signup-form" style="display: none;">
+            <h2>Sign Up</h2>
+            <form onsubmit="return handleSignUp(event)">
+                <div class="input-group">
+                    <label for="signup-username">Username</label>
+                    <input type="text" id="signup-username" placeholder="Enter your username" required>
+                </div>
+                <div class="input-group">
+                    <label for="signup-phone">Phone Number</label>
+                    <input type="tel" id="signup-phone" placeholder="Enter your phone number" required>
+                </div>
+                <div class="input-group">
+                    <label>Select Your Role</label>
+                    <div class="role-selection">
+                        <button type="button" class="role-btn" onclick="selectRole('Owner')">Owner</button>
+                        <button type="button" class="role-btn" onclick="selectRole('Contractor')">Contractor</button>
+                        <button type="button" class="role-btn" onclick="selectRole('Worker')">Worker</button>
+                    </div>
+                    <input type="hidden" id="selected-role" required>
+                </div>
+                <div class="input-group">
+                    <label>Select Your Language</label>
+                    <div class="language-selection">
+                        <button type="button" class="lang-btn" onclick="selectLanguage('English')">English</button>
+                        <button type="button" class="lang-btn" onclick="selectLanguage('Tamil')">Tamil</button>
+                        <button type="button" class="lang-btn" onclick="selectLanguage('Hindi')">Hindi</button>
+                    </div>
+                    <input type="hidden" id="selected-language" required>
+                </div>
+                <div class="input-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" placeholder="Enter your password" required>
+                </div>
+                <div class="input-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <input type="password" id="confirm-password" placeholder="Confirm your password" required>
+                </div>
+                <button type="submit" class="btn">Sign Up</button>
+            </form>
+            <a class="toggle-link" onclick="showLogin()">Already have an account? Login</a>
+        </div>
+    </div>
+
+    <script>
+        function showSignUp() {
+            document.getElementById("login-form").style.display = "none";
+            document.getElementById("signup-form").style.display = "block";
+        }
+
+        function showLogin() {
+            document.getElementById("signup-form").style.display = "none";
+            document.getElementById("login-form").style.display = "block";
+        }
+
+        function selectRole(role) {
+            document.getElementById("selected-role").value = role;
+            alert("Selected Role: " + role);
+        }
+
+        function selectLanguage(language) {
+            document.getElementById("selected-language").value = language;
+            alert("Selected Language: " + language);
+        }
+
+        function handleSignUp(event) {
+            event.preventDefault();
+            let username = document.getElementById("signup-username").value;
+            let phone = document.getElementById("signup-phone").value;
+            let role = document.getElementById("selected-role").value;
+            let language = document.getElementById("selected-language").value;
+            let password = document.getElementById("signup-password").value;
+            let confirmPassword = document.getElementById("confirm-password").value;
+
+            if (!role || !language) {
+                alert("Please select a role and language.");
+                return;
+            }
+            if (password !== confirmPassword) {
+                alert("Passwords do not match.");
+                return;
+            }
+
+            localStorage.setItem("username", username);
+            localStorage.setItem("phone", phone);
+            localStorage.setItem("role", role);
+            localStorage.setItem("language", language);
+            localStorage.setItem("password", password);
+
+            if (role === "Worker") {
+                // Redirect to worker.html if the user is a Worker
+                window.location.href = "C:/Users/kpsj1/OneDrive/Desktop/construction app/worker .html";
+
+            } else {
+                alert("Sign-Up Successful! Please login.");
+                showLogin();
+            }
+            if (role === "Owner") {
+                // Redirect to worker.html if the user is a Worker
+                window.location.href = "C:/Users/kpsj1/OneDrive/Desktop/construction app/owner_home.html";
+
+            } else {
+                alert("Sign-Up Successful! Please login.");
+                showLogin();
+            }
+            if (role === "Contractor") {
+                // Redirect to worker.html if the user is a Worker
+                window.location.href = "C:/Users/kpsj1/OneDrive/Desktop/construction app/contractor_home.html";
+
+            } else {
+                alert("Sign-Up Successful! Please login.");
+                showLogin();
+            }
+        
+        }
+        
+
+        function handleLogin(event) {
+            event.preventDefault();
+            let username = document.getElementById("login-username").value;
+            let password = document.getElementById("login-password").value;
+
+            if (username === localStorage.getItem("username") && password === localStorage.getItem("password")) {
+                alert(`Login Successful! Welcome ${localStorage.getItem("role")}.`);
+            } else {
+                alert("Invalid username or password.");
+            }
+        }
+    </script>
+
+</body>
+</html>
+!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #6cc3ed, #0052cc);
+            text-align: center;
+            color: white;
+        }
+        .header {
+            margin-top: 20px;
+            font-size: 22px;
+        }
+        .header img {
+            width: 30px;
+            vertical-align: middle;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            justify-content: center;
+            margin: 50px auto;
+            max-width: 500px;
+        }
+        .grid-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .grid-item img {
+            width: 50px;
+            margin-bottom: 10px;
+        }
+        .grid-item:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .sos-button {
+            background: red;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 15px;
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: 30px;
+            cursor: pointer;
+        }
+        #inconvenience-form {
+            display: none;
+            margin-top: 20px;
+        }
+        input, button {
+            margin: 10px;
+            padding: 10px;
+            font-size: 16px;
+        }
+        .submit-btn {
+            background-color: green;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img src="https://cdn-icons-png.flaticon.com/512/599/599395.png" alt="Owner Icon"> Hello XXX, Owner
+    </div>
+    
+    <div class="grid-container">
+        <div class="grid-item">
+            <img src="https://cdn-icons-png.flaticon.com/512/3076/3076744.png" alt="Work Progress">
+            Work Progress
+        </div>
+        <div class="grid-item">
+            <img src="https://cdn-icons-png.flaticon.com/512/1040/1040241.png" alt="Attendance Report">
+            Attendance Report
+        </div>
+        <div class="grid-item">
+            <img src="https://cdn-icons-png.flaticon.com/512/2942/2942106.png" alt="Stock Details">
+            Stock Details
+        </div>
+        <div class="grid-item" onclick="showInconvenienceForm()">
+            <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Inconvenience">
+            Inconvenience
+        </div>
+    </div>
+
+    <!-- Inconvenience Form -->
+    <div id="inconvenience-form">
+        <input type="text" id="complaint-text" placeholder="Enter your complaint">
+        <button class="submit-btn" onclick="submitComplaint()">Submit</button>
+    </div>
+    
+    <button class="sos-button" onclick="alert('SOS Alert Triggered!')">
+        <img src="https://cdn-icons-png.flaticon.com/512/189/189664.png" alt="SOS" width="40">
+    </button>
+
+    <script>
+        function showInconvenienceForm() {
+            document.getElementById("inconvenience-form").style.display = "block";
+        }
+
+        function submitComplaint() {
+            let complaint = document.getElementById("complaint-text").value;
+            if (complaint.trim() === "") {
+                alert("Please enter your complaint.");
+                return;
+            }
+            alert("Report Sent!");
+            document.getElementById("complaint-text").value = "";
+            document.getElementById("inconvenience-form").style.display = "none";
+        }
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #6cc3ed, #0052cc);
+            text-align: center;
+            color: white;
+        }
+        .header {
+            margin-top: 20px;
+            font-size: 22px;
+        }
+        .header img {
+            width: 30px;
+            vertical-align: middle;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            justify-content: center;
+            margin: 50px auto;
+            max-width: 500px;
+        }
+        .grid-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .grid-item img {
+            width: 50px;
+            margin-bottom: 10px;
+        }
+        .grid-item:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .sos-button {
+            background: red;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 15px;
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            margin-top: 30px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img src="https://cdn-icons-png.flaticon.com/512/599/599395.png" alt="Contractor Icon"> Hello XXX, Contractor
+    </div>
+    
+    <div class="grid-container">
+        <div class="grid-item">
+            <img src="https://cdn-icons-png.flaticon.com/512/3076/3076744.png" alt="Work Progress">
+            Work Progress
+        </div>
+        <div class="grid-item">
+            <img src="https://cdn-icons-png.flaticon.com/512/1040/1040241.png" alt="Attendance Report">
+            Attendance Report
+        </div>
+        <div class="grid-item">
+            <img src="https://cdn-icons-png.flaticon.com/512/2942/2942106.png" alt="Stock Details">
+            Stock Details
+        </div>
+        <div class="grid-item">
+            <img src="https://cdn-icons-png.flaticon.com/512/1828/1828843.png" alt="Inconvenience">
+            Inconvenience
+        </div>
+    </div>
+    
+    <button class="sos-button" onclick="alert('SOS Alert Triggered!')">
+        <img src="https://cdn-icons-png.flaticon.com/512/189/189664.png" alt="SOS" width="40">
+    </button>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #2980b9, #6dd5fa);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            width: 400px;
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background-color: #3498db;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2 id="form-heading">Enter Health Details</h2>
+        <form id="health-form" onsubmit="return handleSubmit(event)">
+            <div class="input-group">
+                <label for="weight" id="weight-label">Weight (kg)</label>
+                <input type="number" id="weight" placeholder="Enter weight" required>
+            </div>
+            <div class="input-group">
+                <label for="height" id="height-label">Height (cm)</label>
+                <input type="number" id="height" placeholder="Enter height" required>
+            </div>
+            <div class="input-group">
+                <label for="blood-pressure" id="bp-label">Blood Pressure</label>
+                <input type="text" id="blood-pressure" placeholder="Enter blood pressure" required>
+            </div>
+            <div class="input-group">
+                <label for="diabetes" id="diabetes-label">Diabetes</label>
+                <select id="diabetes" required>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="disability" id="disability-label">Disability</label>
+                <select id="disability" required>
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                </select>
+            </div>
+            <div class="input-group" id="disability-description-group" style="display:none;">
+                <label for="disability-description" id="disability-description-label">Disability Description</label>
+                <input type="text" id="disability-description" placeholder="Describe your disability">
+            </div>
+            <div class="input-group">
+                <label for="blood-group" id="blood-group-label">Blood Group</label>
+                <select id="blood-group" required>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                </select>
+            </div>
+            <button type="submit" class="btn">Submit</button>
+        </form>
+    </div>
+
+    <script>
+        // Show or hide the disability description input field based on disability selection
+        document.getElementById('disability').addEventListener('change', function() {
+            const disabilityDescriptionGroup = document.getElementById('disability-description-group');
+            const disabilityDescriptionInput = document.getElementById('disability-description');
+            if (this.value === 'Yes') {
+                disabilityDescriptionGroup.style.display = 'block';
+                disabilityDescriptionInput.setAttribute('required', true);  // Make this field required when disability is "Yes"
+            } else {
+                disabilityDescriptionGroup.style.display = 'none';
+                disabilityDescriptionInput.removeAttribute('required');  // Make this field not required when disability is "No"
+            }
+        });
+
+        function handleSubmit(event) {
+            event.preventDefault(); // Prevent form from submitting in the default way
+
+            // Collect health data
+            const healthData = {
+                weight: document.getElementById('weight').value,
+                height: document.getElementById('height').value,
+                bloodPressure: document.getElementById('blood-pressure').value,
+                diabetes: document.getElementById('diabetes').value,
+                disability: document.getElementById('disability').value,
+                disabilityDescription: document.getElementById('disability-description').value,
+                bloodGroup: document.getElementById('blood-group').value,
+            };
+
+            // Check if disability is selected as "Yes", disability description must be filled
+            if (healthData.disability === "Yes" && !healthData.disabilityDescription) {
+                alert("Please provide a description of your disability.");
+                return false;
+            }
+
+            // Save data to localStorage (Optional: you can send this to the server)
+            localStorage.setItem('healthData', JSON.stringify(healthData));
+
+            // Show the health data in console (Optional: replace with server submission or other handling)
+            console.log(healthData);
+            alert("Health details submitted successfully.");
+            
+        }
+    </script>
+
+</body>
+</html>
+
+
